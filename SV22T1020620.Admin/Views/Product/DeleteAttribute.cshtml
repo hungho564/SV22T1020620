@@ -1,0 +1,55 @@
+﻿@model ProductAttribute
+
+@{
+    ViewBag.Title = "Xóa thuộc tính";
+}
+
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            Xác nhận xóa thuộc tính
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="alert alert-warning">
+            <strong>Cảnh báo:</strong> Thuộc tính này sẽ bị xóa vĩnh viễn.
+        </div>
+
+        <!-- THÔNG TIN -->
+        <table class="table table-bordered">
+            <tr>
+                <th style="width:200px;">Mã thuộc tính</th>
+                <td>@Model.AttributeID</td>
+            </tr>
+            <tr>
+                <th>Tên thuộc tính</th>
+                <td>@Model.AttributeName</td>
+            </tr>
+            <tr>
+                <th>Giá trị</th>
+                <td>@Model.AttributeValue</td>
+            </tr>
+        </table>
+
+        <!-- FORM -->
+        <form method="post" action="~/Product/DeleteAttributeConfirmed">
+            <input type="hidden" name="attributeId" value="@Model.AttributeID" />
+            <input type="hidden" name="id" value="@Model.ProductID" />
+
+            <div class="text-end">
+                <a href="~/Product/Edit/@Model.ProductID#attributes"
+                   class="btn btn-secondary me-2">
+                    Hủy
+                </a>
+
+                <button type="submit" class="btn btn-danger">
+                    Xóa
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>

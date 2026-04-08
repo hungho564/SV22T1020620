@@ -1,0 +1,214 @@
+﻿@model SV22T1020620.Models.Partner.Customer
+@{
+    // Các trạng thái điều khiển giao diện
+    bool isEdit = ViewBag.IsEdit ?? false;
+    bool isChangePass = ViewBag.IsChangePass ?? false;
+
+    ViewBag.Title = "Hồ sơ của tôi";
+}
+
+<div class="profile-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+
+                    <div class="card-header border-0 py-4 text-center @(isEdit ? "bg-primary text-white" : isChangePass ? "bg-danger text-white" : "bg-white text-dark") border-bottom">
+                        @if (isEdit)
+                        {
+                            <h3 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Chỉnh sửa hồ sơ</h3>
+                        }
+                        else if (isChangePass)
+                        {
+                            <h3 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Thiết lập mật khẩu mới</h3>
+                        }
+                        else
+                        {
+                            <div class="avatar-circle bg-primary text-white mx-auto mb-2">
+                                @Model.CustomerName.Substring(0, 1).ToUpper()
+                            </div>
+                            <h3 class="fw-bold mb-0">@Model.CustomerName</h3>
+                        }
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        @if (ViewBag.Message != null)
+                        {
+                            <div class="alert alert-success border-0 shadow-sm mb-4">
+                                <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.Message
+                            </div>
+                        }
+
+                        @if (isEdit)
+                        {
+                            <form method="post" action="/Account/UpdateProfile">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="CustomerID" />
+
+                                <div class="row g-3">
+                                    <div class="col-md-12 form-floating">
+                                        <input asp-for="CustomerName" class="form-control shadow-sm" placeholder="Name" />
+                                        <label asp-for="CustomerName" class="ms-2">Họ và tên</label>
+                                    </div>
+                                    <div class="col-md-6 form-floating">
+                                        <input asp-for="Phone" class="form-control shadow-sm" placeholder="Phone" />
+                                        <label asp-for="Phone" class="ms-2">Số điện thoại</label>
+                                    </div>
+                                    <div class="col-md-6 form-floating">
+                                        <select class="form-select shadow-sm" asp-for="Province" asp-items="await SelectListHelper.ProvincesAysnc()">
+                                            <option value="">-- Chọn Tỉnh --</option>
+                                        </select>
+                                        <label class="ms-2">Tỉnh/thành</label>
+                                    </div>
+                                    <div class="col-md-12 form-floating">
+                                        <input asp-for="Address" class="form-control shadow-sm" placeholder="Address" />
+                                        <label asp-for="Address" class="ms-2">Địa chỉ chi tiết</label>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-3 mt-5">
+                                    <button type="submit" class="btn btn-success flex-grow-1 py-3 rounded-pill shadow-sm fw-bold">
+                                        Lưu thay đổi
+                                    </button>
+                                    <a href="@Url.Action("Profile", new { isEdit = false })" class="btn btn-light flex-grow-1 py-3 rounded-pill border">
+                                        Hủy bỏ
+                                    </a>
+                                </div>
+                            </form>
+                        }
+                      
+                        else if (isChangePass)
+                        {
+                            if (ViewBag.Error != null)
+                            {
+                                <div class="alert alert-danger">
+                                    @ViewBag.Error
+                                </div>
+                            }
+
+                            <form method="post" action="/Account/ChangePassword">
+                                @Html.AntiForgeryToken()
+                                <div class="row g-3">
+                                    <div class="col-md-12 form-floating">
+                                        <input name="OldPassword" type="password" class="form-control shadow-sm" id="oldPass" placeholder="Mật khẩu cũ" required />
+                                        <label for="oldPass" class="ms-2">Mật khẩu hiện tại</label>
+                                    </div>
+                                    <div class="col-md-6 form-floating">
+                                        <input name="NewPassword" type="password" class="form-control shadow-sm" id="newPass" placeholder="Mật khẩu mới" required />
+                                        <label for="newPass" class="ms-2">Mật khẩu mới</label>
+                                    </div>
+                                    <div class="col-md-6 form-floating">
+                                        <input name="ConfirmPassword" type="password" class="form-control shadow-sm" id="confPass" placeholder="Xác nhận" required />
+                                        <label for="confPass" class="ms-2">Xác nhận mật khẩu</label>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-3 mt-5">
+                                    <button type="submit" class="btn btn-danger flex-grow-1 py-3 rounded-pill shadow-sm fw-bold">
+                                        Xác nhận đổi
+                                    </button>
+                                    <a href="@Url.Action("Profile", new { isChangePass = false })" class="btn btn-light flex-grow-1 py-3 rounded-pill border">
+                                        Hủy bỏ
+                                    </a>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="profile-info">
+                                <div class="info-row">
+                                    <span class="label"><i class="bi bi-person me-2"></i>Họ và tên</span>
+                                    <span class="value">@Model.CustomerName</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label"><i class="bi bi-envelope me-2"></i>Email</span>
+                                    <span class="value text-primary">@Model.Email</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label"><i class="bi bi-telephone me-2"></i>Điện thoại</span>
+                                    <span class="value">@Model.Phone</span>
+                                </div>
+                                <div class="info-row border-0 mb-4">
+                                    <span class="label"><i class="bi bi-geo-alt me-2"></i>Địa chỉ</span>
+                                    <span class="value text-end">@Model.Address, @Model.Province</span>
+                                </div>
+
+                                <div class="row g-3 mt-2">
+                                    <div class="col-sm-6">
+                                        <a href="@Url.Action("Profile", new { isEdit = true })" class="btn btn-primary w-100 py-3 rounded-pill shadow fw-bold">
+                                            <i class="bi bi-pencil me-2"></i> Chỉnh sửa thông tin
+                                        </a>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <a href="@Url.Action("Profile", new { isChangePass = true })" class="btn btn-outline-danger w-100 py-3 rounded-pill shadow-sm fw-bold">
+                                            <i class="bi bi-key me-2"></i> Đổi mật khẩu
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-wrapper {
+        background-color: #f4f7f6; /* Màu nền từ file 1 */
+        min-height: 100vh;
+    }
+
+    .avatar-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: bold;
+        border: 4px solid #fff;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 18px 0;
+        border-bottom: 1px dashed #eee;
+    }
+
+        .info-row .label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .info-row .value {
+            color: #212529;
+            font-weight: 600;
+        }
+
+    .form-control, .form-select {
+        border: 1px solid #e1e5e8;
+        border-radius: 10px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+        }
+
+    .btn {
+        transition: all 0.2s;
+    }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

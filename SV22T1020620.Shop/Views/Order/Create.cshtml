@@ -1,0 +1,74 @@
+﻿@model SV22T1020620.Models.ShopFix.OrderInput
+@{
+    var cart = ViewBag.Cart as List<SV22T1020620.Models.ShopFix.CartItem>
+               ?? new List<SV22T1020620.Models.ShopFix.CartItem>();
+}
+
+<div class="container py-5">
+    <div class="card shadow p-4">
+
+        <h3 class="mb-4">🧾 Đặt hàng</h3>
+
+        <!-- 🔥 HIỂN THỊ GIỎ HÀNG -->
+        <h5 class="mb-3">Sản phẩm của bạn</h5>
+
+        <table class="table table-bordered text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in cart)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.Price.ToString("N0") đ</td>
+                        <td>@item.Quantity</td>
+                        <td class="text-success fw-bold">
+                            @((item.Price * item.Quantity).ToString("N0")) đ
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- 🔥 TỔNG TIỀN -->
+        <div class="text-end mb-4">
+            <h5 class="text-danger">
+                Tổng tiền:
+                @cart.Sum(x => x.Price * x.Quantity).ToString("N0") đ
+            </h5>
+        </div>
+
+        <!-- 🔥 FORM ĐẶT HÀNG -->
+        <form method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <select class="form-select"
+                        asp-for="DeliveryProvince"
+                        asp-items="await SelectListHelper.ProvincesAysnc()">
+                    <option value="">-- Chọn Tỉnh/thành giao hàng --</option>
+                </select>
+                <span asp-validation-for="DeliveryProvince" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Địa chỉ</label>
+                <input asp-for="DeliveryAddress" class="form-control" />
+                <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+            </div>
+
+            <button class="btn btn-success">Xác nhận đặt hàng</button>
+
+            <div class="text-danger mt-2">
+                @Html.ValidationSummary()
+            </div>
+        </form>
+
+    </div>
+</div>

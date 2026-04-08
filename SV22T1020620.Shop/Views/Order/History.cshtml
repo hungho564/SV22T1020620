@@ -1,0 +1,139 @@
+﻿@model SV22T1020620.Models.Common.PagedResult<SV22T1020620.Models.Sales.OrderViewInfo>
+
+<div class="container py-5">
+
+    <h3 class="fw-bold mb-4">📦 Lịch sử đơn hàng</h3>
+
+    <!-- FILTER -->
+    <div class="mb-4 d-flex gap-2 flex-wrap">
+
+        <a href="/Order/History" class="btn btn-primary btn-sm">Tất cả</a>
+
+        <a href="/Order/History?status=1" class="btn btn-outline-secondary btn-sm">Chờ duyệt</a>
+
+        <a href="/Order/History?status=2" class="btn btn-outline-secondary btn-sm">Đã duyệt</a>
+
+        <a href="/Order/History?status=3" class="btn btn-outline-secondary btn-sm">Đang giao</a>
+
+        <a href="/Order/History?status=4" class="btn btn-outline-secondary btn-sm">Hoàn tất</a>
+
+        <a href="/Order/History?status=-1" class="btn btn-outline-secondary btn-sm">Đã hủy</a>
+
+        <a href="/Order/History?status=-2" class="btn btn-outline-secondary btn-sm">Bị từ chối</a>
+
+    </div>
+
+    @if (!Model.DataItems.Any())
+    {
+        <div class="alert alert-warning text-center">
+            Bạn chưa có đơn hàng nào
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light text-center">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model.DataItems)
+                    {
+                        var color = "";
+                        var text = "";
+
+                        switch (item.Status)
+                        {
+                            case SV22T1020620.Models.Sales.OrderStatusEnum.New:
+                                color = "secondary";
+                                text = "Chờ duyệt";
+                                break;
+
+                            case SV22T1020620.Models.Sales.OrderStatusEnum.Accepted:
+                                color = "primary";
+                                text = "Đã duyệt";
+                                break;
+
+                            case SV22T1020620.Models.Sales.OrderStatusEnum.Shipping:
+                                color = "warning";
+                                text = "Đang giao";
+                                break;
+
+                            case SV22T1020620.Models.Sales.OrderStatusEnum.Completed:
+                                color = "success";
+                                text = "Hoàn tất";
+                                break;
+
+                            case SV22T1020620.Models.Sales.OrderStatusEnum.Cancelled:
+                                color = "danger";
+                                text = "Đã hủy";
+                                break;
+
+                            case SV22T1020620.Models.Sales.OrderStatusEnum.Rejected:
+                                color = "dark";
+                                text = "Từ chối";
+                                break;
+                        }
+
+                        <tr class="text-center">
+
+                            <td class="fw-bold text-primary">
+                                #@item.OrderID
+                            </td>
+
+                            <td>
+                                @item.OrderTime.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td class="text-danger fw-bold">
+                                @item.TotalPrice đ
+                            </td>
+
+                            <td>
+                                <span class="badge bg-@color px-3 py-2">
+                                    @text
+                                </span>
+                            </td>
+
+                            <td>
+                                <a href="/Order/Detail/@item.OrderID"
+                                   class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    Chi tiết
+                                </a>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
+
+<style>
+    .btn-outline-secondary {
+        border-radius: 20px;
+    }
+
+    .badge {
+        font-size: 13px;
+        border-radius: 20px;
+    }
+
+    table tr:hover {
+        background: #f8f9fa;
+        transition: 0.2s;
+    }
+</style>

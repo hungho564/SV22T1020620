@@ -1,0 +1,104 @@
+﻿@{
+    ViewBag.Title = "Nhập thông tin nhân viên";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Thông tin nhân viên</h5>
+    </div>
+
+    <div class="card-body">
+        <form method="post" asp-action="Create" enctype="multipart/form-data">
+            <div class="row g-3">
+
+                <!-- Tên nhân viên -->
+                <div class="col-md-6">
+                    <label class="form-label">Tên nhân viên</label>
+                    <input type="text"
+                           name="EmployeeName"
+                           class="form-control"
+                           placeholder="Nhập tên nhân viên"
+                           required />
+                </div>
+
+                <!-- Ngày sinh -->
+                <div class="col-md-6">
+                    <label class="form-label">Ngày sinh</label>
+                    <input type="date"
+                           name="BirthDate"
+                           class="form-control" />
+                </div>
+
+                <!-- Điện thoại -->
+                <div class="col-md-6">
+                    <label class="form-label">Điện thoại</label>
+                    <input type="tel"
+                           name="Phone"
+                           class="form-control"
+                           placeholder="Nhập số điện thoại" />
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email"
+                           name="Email"
+                           class="form-control"
+                           placeholder="Nhập email" />
+                </div>
+
+                <!-- Địa chỉ -->
+                <div class="col-md-12">
+                    <label class="form-label">Địa chỉ</label>
+                    <input type="text"
+                           name="Address"
+                           class="form-control"
+                           placeholder="Nhập địa chỉ" />
+                </div>
+
+                <!-- Ảnh nhân viên -->
+                <div class="col-md-6">
+                    <label class="form-label">Ảnh nhân viên</label>
+                    <input type="file"
+                           name="Photo"
+                           class="form-control"
+                           accept="image/*" />
+                </div>
+
+                <!-- Trạng thái làm việc -->
+                <div class="col-md-3">
+                    <label class="form-label">Trạng thái làm việc</label>
+                    <select name="IsWorking" class="form-select">
+                        <option value="true">Đang làm việc</option>
+                        <option value="false">Đã nghỉ việc</option>
+                    </select>
+                </div>
+
+                <!-- Chức vụ / Vai trò -->
+                <div class="col-md-3">
+                    <label class="form-label">Chức vụ / Vai trò</label>
+                    <select name="RoleId" class="form-select">
+                        <option value="">-- Chọn chức vụ --</option>
+                        <option value="1">Quản lý</option>
+                        <option value="2">Nhân viên bán hàng</option>
+                        <option value="3">Nhân viên kho</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Nút chức năng -->
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>
+                    Lưu
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary ms-2">
+                    <i class="bi bi-arrow-left"></i>
+                    Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

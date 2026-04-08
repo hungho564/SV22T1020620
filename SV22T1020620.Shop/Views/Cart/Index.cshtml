@@ -1,0 +1,105 @@
+﻿@model List<SV22T1020620.Models.ShopFix.CartItem>
+@{
+    ViewBag.Title = "Giỏ hàng của tôi";
+}
+<div class="container py-5">
+
+    <h3 class="mb-4 fw-bold">🛒 Giỏ hàng của bạn</h3>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center">
+            Giỏ hàng trống
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered align-middle text-center shadow-sm">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td style="width:100px">
+                            <img src="~/images/products/@item.Photo" width="80" />
+                        </td>
+
+                        <td>@item.ProductName</td>
+
+                        <td class="text-danger">
+                            @item.Price.ToString("N0") đ
+                        </td>
+
+                        <td>
+                            <div class="d-flex justify-content-center align-items-center gap-2">
+
+                                <a href="/Cart/Decrease/@item.ProductID"
+                                   class="btn btn-sm btn-outline-secondary">-</a>
+
+                                <span>@item.Quantity</span>
+
+                                <a href="/Cart/Increase/@item.ProductID"
+                                   class="btn btn-sm btn-outline-secondary">+</a>
+
+                            </div>
+                        </td>
+
+                        <td class="fw-bold text-success">
+                            @((item.Price * item.Quantity).ToString("N0")) đ
+                        </td>
+
+                        <td>
+                            <a href="/Cart/Remove/@item.ProductID"
+                               onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')"
+                               class="btn btn-sm btn-danger">
+                                Xóa
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+        <!-- TOTAL -->
+        <div class="text-end mt-4">
+
+            <h4 class="text-danger fw-bold">
+                Tổng tiền:
+                @Model.Sum(x => x.Price * x.Quantity).ToString("N0") đ
+            </h4>
+
+            <div class="d-flex justify-content-end gap-2">
+
+                <!-- XÓA TẤT CẢ -->
+                <a href="/Cart/Clear"
+                   onclick="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')"
+                   class="btn btn-danger">
+                    🗑 Xóa tất cả
+                </a>
+
+                <a href="/Product" class="btn btn-outline-secondary">
+                    ← Tiếp tục mua
+                </a>
+
+                <a href="/Order/Create" class="btn btn-success">
+                    Đặt hàng
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>

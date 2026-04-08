@@ -1,0 +1,226 @@
+﻿@using Microsoft.IdentityModel.Tokens
+@using SV22T1020620.Shop.AppCodes
+@using System.Security.Claims
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SV22T1020620.Shop</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --dark-color: #212529;
+        }
+
+        /* STICKY FOOTER LOGIC */
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1 0 auto;
+        }
+
+        footer {
+            flex-shrink: 0;
+            background: white;
+            padding: 30px 0;
+        }
+
+        /* NAVBAR STYLING */
+        .navbar {
+            padding: 0.8rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+
+        /* CART BUTTON STYLING */
+        .cart-link {
+            position: relative;
+            padding: 0.5rem 1rem !important;
+            color: var(--dark-color) !important;
+            transition: all 0.3s;
+        }
+
+            .cart-link:hover {
+                color: var(--primary-color) !important;
+                transform: scale(1.1);
+            }
+
+        .cart-badge {
+            position: absolute;
+            top: 0;
+            right: 2px;
+            font-size: 0.65rem;
+            padding: 0.25em 0.6em;
+            border: 2px solid white;
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 12px;
+        }
+
+        .footer-title {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .footer-link {
+            display: block;
+            color: #6c757d;
+            text-decoration: none;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+            .footer-link:hover {
+                color: var(--primary-color);
+            }
+    </style>
+</head>
+<body>
+    <header class="sticky-top shadow-sm bg-white">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-bag-heart-fill me-2"></i>SV.Shop
+                </a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door me-1"></i> Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Product" asp-action="Index"><i class="bi bi-grid me-1"></i> Sản phẩm</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Order" asp-action="History">
+                                <i class="bi bi-box-seam me-1"></i> Đơn hàng
+                            </a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto align-items-center">
+
+                        @{
+                            var cart = CartService.GetCart(Context);
+                            int cartCount = cart.Sum(x => x.Quantity);
+                        }
+
+                        <li class="nav-item me-lg-3">
+                            <a class="nav-link cart-link" href="/Cart">
+                                <i class="bi bi-cart3 fs-5"></i>
+                                <span class="badge rounded-pill bg-danger cart-badge">
+                                    @cartCount
+                                </span>
+                            </a>
+                        </li>
+
+                        @{
+                            var userId = Context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                            var userName = Context.User.FindFirst(ClaimTypes.Name)?.Value;
+                        }
+
+                        @if (string.IsNullOrEmpty(userId))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-bold text-primary" href="/Account/Login">Đăng nhập</a>
+                            </li>
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-primary rounded-pill px-4 shadow-sm" href="/Account/Register">Đăng ký</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item dropdown border-start ps-lg-3">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center fw-bold text-dark" href="#" data-bs-toggle="dropdown">
+                                    <div class="avatar-sm me-2 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        <small>@userName.Substring(0, 1).ToUpper()</small>
+                                    </div>
+                                    @userName
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow">
+                                    <li><a class="dropdown-item" href="/Account/Profile"><i class="bi bi-person me-2"></i> Thông tin cá nhân</a></li>
+                                    <li><a class="dropdown-item" href="/Account/Profile?isChangePass=True"><i class="bi bi-shield-lock me-2"></i> Đổi mật khẩu</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="/Account/Logout"><i class="bi bi-box-arrow-right me-2"></i> Đăng xuất</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-content container my-5">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top bg-white">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="navbar-brand mb-3 d-block">SV.Shop</div>
+                    <p class="text-muted small">Cửa hàng trực tuyến hàng đầu dành cho sinh viên. Chất lượng, nhanh chóng và tin cậy.</p>
+                </div>
+                <div class="col-md-2 col-6 mb-4">
+                    <h6 class="footer-title">Khám phá</h6>
+                    <a href="/" class="footer-link">Trang chủ</a>
+                    <a href="/Product" class="footer-link">Sản phẩm</a>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <h6 class="footer-title">Tài khoản</h6>
+                    <a href="/Account/Profile" class="footer-link">Cá nhân</a>
+                    <a href="/Cart" class="footer-link">Giỏ hàng</a>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="footer-title">Liên hệ</h6>
+                    <p class="small text-muted mb-1"><i class="bi bi-geo-alt me-2"></i> 123 Đường ABC, Huế</p>
+                    <p class="small text-muted"><i class="bi bi-envelope me-2"></i> svshop@example.com</p>
+                </div>
+            </div>
+            <div class="border-top pt-3 text-center">
+                <p class="text-muted small mb-0">&copy; 2026 - SV22T1020620.Shop - Developed with <i class="bi bi-heart-fill text-danger"></i></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

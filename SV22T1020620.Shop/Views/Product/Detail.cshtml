@@ -1,0 +1,198 @@
+﻿@model SV22T1020620.Models.Catalog.Product
+
+<div class="container py-5">
+
+    <div class="card product-detail shadow border-0">
+        <div class="row g-0">
+
+            <!-- ẢNH -->
+            <div class="col-md-5 bg-light d-flex align-items-center justify-content-center p-4">
+                <div class="img-wrapper">
+                    <img src="~/images/products/@Model.Photo"
+                         class="img-fluid product-img" />
+                </div>
+            </div>
+
+            <!-- THÔNG TIN -->
+            <div class="col-md-7 p-5">
+
+                <h2 class="fw-bold mb-3 product-title">
+                    @Model.ProductName
+                </h2>
+
+                <div class="price-box mb-4">
+                    <span class="price">
+                        @Model.Price.ToString("N0") đ
+                    </span>
+                </div>
+
+                <p class="text-muted mb-4 description">
+                    @Model.ProductDescription
+                </p>
+
+                <hr />
+
+                <!-- FORM -->
+                <form method="get" action="/Cart/Add">
+                    <input type="hidden" name="id" value="@Model.ProductID" />
+
+                    <!-- SỐ LƯỢNG -->
+                    <div class="mb-4">
+                        <label class="fw-semibold mb-2 d-block">Số lượng</label>
+
+                        <div class="quantity-box shadow-sm">
+                            <button type="button" onclick="decrease()">−</button>
+                            <input type="number" id="qty" name="quantity" value="1" min="1" />
+                            <button type="button" onclick="increase()">+</button>
+                        </div>
+                    </div>
+
+                    <!-- BUTTON -->
+                    <div class="d-flex gap-3 flex-wrap">
+                        <button class="btn btn-add px-4">
+                            🛒 Thêm vào giỏ
+                        </button>
+
+                        <a href="/Product" class="btn btn-back px-4">
+                            ← Quay lại
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS -->
+<style>
+    .product-detail {
+        border-radius: 20px;
+        overflow: hidden;
+        animation: fadeIn 0.4s ease;
+    }
+
+    /* IMAGE */
+    .img-wrapper {
+        background: white;
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .product-img {
+        max-height: 320px;
+        object-fit: contain;
+        transition: 0.3s;
+    }
+
+        .product-img:hover {
+            transform: scale(1.08);
+        }
+
+    /* TITLE */
+    .product-title {
+        font-size: 26px;
+    }
+
+    /* PRICE */
+    .price-box {
+        background: linear-gradient(135deg, #ffeaea, #fff5f5);
+        padding: 14px 20px;
+        border-radius: 12px;
+        display: inline-block;
+    }
+
+    .price {
+        color: #e53935;
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    /* DESCRIPTION */
+    .description {
+        line-height: 1.6;
+    }
+
+    /* QUANTITY */
+    .quantity-box {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+    }
+
+        .quantity-box button {
+            width: 45px;
+            height: 45px;
+            border: none;
+            background: #f1f1f1;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+
+            .quantity-box button:hover {
+                background: #ddd;
+            }
+
+        .quantity-box input {
+            width: 70px;
+            height: 45px;
+            text-align: center;
+            border: none;
+            font-weight: bold;
+        }
+
+    /* BUTTON */
+    .btn-add {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: 0.3s;
+    }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+    .btn-back {
+        border: 2px solid #ccc;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+        .btn-back:hover {
+            background: #f5f5f5;
+        }
+
+    /* ANIMATION */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(25px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<!-- JS giữ nguyên -->
+<script>
+    function increase() {
+        let qty = document.getElementById("qty");
+        qty.value = parseInt(qty.value) + 1;
+    }
+
+    function decrease() {
+        let qty = document.getElementById("qty");
+        if (qty.value > 1) {
+            qty.value = parseInt(qty.value) - 1;
+        }
+    }
+</script>
